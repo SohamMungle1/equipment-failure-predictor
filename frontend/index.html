@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment Failure Predictor Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <nav class="navbar navbar-dark bg-primary mb-4">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-hospital me-2"></i>
+                    🏥 Silent Equipment Failure Predictor
+                </a>
+                <div class="text-light">
+                    <span class="badge bg-success" id="api-status">API: Connected</span>
+                    <span id="last-updated" class="ms-2">Last updated: Just now</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Stats Row -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card bg-info text-white">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-microchip"></i> Total Equipment</h5>
+                        <h2 id="total-equipment" class="display-4">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-warning text-dark">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-exclamation-triangle"></i> High Risk</h5>
+                        <h2 id="high-risk" class="display-4">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-danger text-white">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-times-circle"></i> Failure Predicted</h5>
+                        <h2 id="failure-predicted" class="display-4">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-success text-white">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-check-circle"></i> Healthy</h5>
+                        <h2 id="healthy-equipment" class="display-4">0</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Left Column: Equipment List & Alerts -->
+            <div class="col-md-8">
+                <!-- Equipment List -->
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <i class="fas fa-list me-2"></i> Equipment Status
+                        <div class="float-end">
+                            <button class="btn btn-sm btn-success me-2" onclick="loadSampleData()">
+                                <i class="fas fa-play"></i> Load Demo
+                            </button>
+                            <button class="btn btn-sm btn-outline-light" onclick="clearData()">
+                                <i class="fas fa-trash"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Type</th>
+                                        <th>Usage (hrs)</th>
+                                        <th>Errors</th>
+                                        <th>Risk Score</th>
+                                        <th>Category</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="equipment-table">
+                                    <!-- Will be filled by JavaScript -->
+                                    <tr id="no-data">
+                                        <td colspan="8" class="text-center text-muted">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            No equipment data. Click "Load Demo" to start.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts Section -->
+                <div class="card mt-4" id="alerts-card" style="display: none;">
+                    <div class="card-header bg-danger text-white">
+                        <i class="fas fa-bell me-2"></i> High Priority Alerts
+                        <span class="badge bg-light text-danger ms-2" id="alert-count">0</span>
+                    </div>
+                    <div class="card-body" id="alerts-container">
+                        <!-- Alerts will appear here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Prediction Form & Results -->
+            <div class="col-md-4">
+                <!-- Prediction Form -->
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <i class="fas fa-calculator me-2"></i> Predict Equipment Failure
+                    </div>
+                    <div class="card-body">
+                        <form id="prediction-form">
+                            <div class="mb-3">
+                                <label class="form-label">Equipment ID</label>
+                                <input type="text" class="form-control" id="equipment-id" value="EQ" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Equipment Type</label>
+                                <select class="form-select" id="equipment-type" required>
+                                    <option value="">Select type</option>
+                                    <option value="ECG">ECG Machine</option>
+                                    <option value="Ventilator">Ventilator</option>
+                                    <option value="Autoclave" selected>Autoclave</option>
+                                    <option value="Analyzer">Analyzer</option>
+                                    <option value="Microscope">Microscope</option>
+                                </select>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Daily Usage (hours)</label>
+                                    <input type="number" class="form-control" id="daily-usage" value="15.5" min="0" max="24" step="0.5" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Error Frequency</label>
+                                    <input type="number" class="form-control" id="error-frequency" value="6" min="0" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Days Since Maintenance</label>
+                                <input type="number" class="form-control" id="days-maintenance" value="200" min="0" required>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Temperature (°C)</label>
+                                    <input type="number" class="form-control" id="temperature" value="38.0" step="0.1" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Vibration Level</label>
+                                    <input type="number" class="form-control" id="vibration" value="7.2" step="0.1" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Last Service Quality</label>
+                                <select class="form-select" id="service-quality" required>
+                                    <option value="Excellent">Excellent</option>
+                                    <option value="Good">Good</option>
+                                    <option value="Average" selected>Average</option>
+                                    <option value="Poor">Poor</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Age (years)</label>
+                                <input type="number" class="form-control" id="age" value="8" min="0" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-bolt me-1"></i> Predict Risk
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Prediction Result -->
+                <div class="card mt-4" id="result-card" style="display: none;">
+                    <div class="card-header" id="result-header">
+                        <i class="fas fa-chart-line me-2"></i> Prediction Result
+                    </div>
+                    <div class="card-body">
+                        <h5 id="result-title" class="card-title"></h5>
+                        <div class="risk-meter mb-3">
+                            <div class="progress" style="height: 30px;">
+                                <div id="risk-bar" class="progress-bar" role="progressbar"></div>
+                            </div>
+                            <div class="d-flex justify-content-between mt-1">
+                                <small>Low</small>
+                                <small>Medium</small>
+                                <small>High</small>
+                            </div>
+                        </div>
+                        <div id="result-details"></div>
+                        <div id="recommendations" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-4 py-3 bg-dark text-white text-center">
+            <p class="mb-0">
+                <i class="fas fa-brain"></i> Silent Equipment Failure Predictor &copy; 2026 
+            </p>
+            <small>Using AI/ML to prevent hospital equipment failures | API: <span id="api-url">http://localhost:8000</span></small>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
