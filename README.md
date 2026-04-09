@@ -16,7 +16,10 @@ Medical equipment failures in hospitals occur **silently without warning signs**
 - Reactive rather than preventive maintenance
 
 ### 💡 Our Solution
-An **AI-powered predictive maintenance system** that analyzes equipment usage patterns to predict failures **30 days in advance**, enabling preventive maintenance and reducing operational risks in healthcare facilities.
+💡 Our Solution
+An AI-powered predictive maintenance system that analyzes equipment usage patterns to predict failures 30 days in advance, enabling preventive maintenance and reducing operational risks in healthcare facilities.
+
+This project simulates real-world hospital equipment monitoring and can be extended with IoT sensor data for real-time predictions.
 
 ### 🚀 Live Demo
 - **API Documentation**: http://localhost:8000/docs
@@ -159,18 +162,18 @@ Resource Optimization	          Better planning of maintenance schedules and sta
 Data-Driven Decisions	          Evidence-based equipment management and replacement planning
 
 
-🟊 🔮 Future Enhancements
-1. IoT Integration - Real-time sensor data from equipment
+🟊 🔮 Future Scope
+1. Integration with IoT sensor data for real-time monitoring
 
-2. Mobile Application - On-the-go monitoring for hospital staff
+2. Cloud-based multi-hospital deployment for centralized monitoring and scalability 
 
-3. Multi-Hospital Deployment - Cloud-based centralized monitoring
+3. Mobile application for on-the-go monitoring by hospital staff 
 
-4. Advanced Analytics - Predictive analytics for equipment lifespan
+4. Advanced analytics for predicting equipment lifespan and maintenance cycles  
 
-5. Integration with Hospital Systems - EHR and inventory management
+5. Integration with hospital systems (EHR & inventory management)
 
-6. Advanced ML Models - Deep learning for more accurate predictions
+6. Advanced ML models (Deep Learning) for improved prediction accuracy 
 
 
 🟊 👥 Team & Contributors
